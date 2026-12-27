@@ -30,4 +30,4 @@ The admin page stays locked if ADMIN_PASSWORD is not set.
 - Use HTTPS (needed for the live camera, and to protect the admin password).
 - Add rate limiting at your host or reverse proxy.
 - Tell players how their photos are used and how to ask for deletion.
-- Photos are saved only when the player ticks the box.
+- Photos are saved automatically with each result.

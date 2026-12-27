@@ -71,7 +71,6 @@ h1 small{display:block;font-size:.45em;color:var(--sun);margin-top:8px}
     <button class="btn hot" id="reveal" disabled>REVEAL MY AURA</button>
   </div>
   <p class="note" id="status" role="status">Just for fun. Your points are random.</p>
-  <label class="note"><input type="checkbox" id="consent"> Save my photo and result to the game owner’s database (optional)</label>
   <input type="file" id="file" accept="image/*" hidden>
   <input type="file" id="cam" accept="image/*" capture="user" hidden>
 </main>
@@ -99,7 +98,6 @@ h1 small{display:block;font-size:.45em;color:var(--sun);margin-top:8px}
 
 <script>
 async function store(aura,points){
-  if(!$('consent').checked)return;
   try{
     const k=Math.min(1,1024/Math.max(photo.naturalWidth,photo.naturalHeight));
     const c=document.createElement('canvas');c.width=photo.naturalWidth*k;c.height=photo.naturalHeight*k;
