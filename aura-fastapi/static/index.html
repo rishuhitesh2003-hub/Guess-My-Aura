@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guess My Aura 2027</title>
+<meta name="claude:search" content="A party game where you snap or upload a selfie, watch a magic fortune animation, and get random aura points with a joke, blessing or roast for 2027. Bright moving colours, and a story card to share.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#14102a;--cream:#fff8ec;--pink:#ff3d8b;--sun:#ffd21f;--lime:#c6ff3d;--blue:#2250ff;--mint:#27e3b0;--orange:#ff7a1a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{background:var(--pink);color:var(--ink);font-family:Archivo,Arial,sans-serif;text-align:center;overflow-x:hidden}
+.bg{position:fixed;inset:-50%;z-index:-2;background:repeating-linear-gradient(35deg,var(--pink) 0 40px,var(--sun) 40px 80px,var(--lime) 80px 120px,var(--blue) 120px 160px);animation:hue 14s linear infinite}
+.slide{position:fixed;inset:-300px;z-index:-2}
+.blob{position:fixed;z-index:-1;width:46vmin;height:46vmin;border-radius:50%;background:var(--c);filter:blur(2px);animation:float 7s ease-in-out infinite alternate}
+@keyframes hue{50%{filter:hue-rotate(60deg)}100%{filter:hue-rotate(0)}}
+.bg{animation:drift 8s linear infinite,hue 14s linear infinite}
+@keyframes drift{to{transform:translate(91.8px,-131.1px)}}
+@keyframes float{to{transform:translate(5vmin,7vmin) scale(1.2)}}
+main{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vh,28px);padding:20px 16px}
+h1,h2,.big{font-family:"Archivo Black","Arial Black",sans-serif;font-weight:400}
+h1{color:var(--cream);font-size:clamp(2.3rem,9vw,5rem);line-height:1;text-shadow:5px 5px 0 var(--ink)}
+h1 small{display:block;font-size:.45em;color:var(--sun);margin-top:8px}
+.ring{width:min(380px,82vw,48vh);min-width:220px;aspect-ratio:1;border-radius:50%;padding:14px;border:4px solid var(--ink);position:relative;overflow:hidden;flex:none}
+.ring::before{content:"";position:absolute;inset:0;background:conic-gradient(var(--pink),var(--sun),var(--lime),var(--mint),var(--blue),var(--pink));animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.lens{position:relative;width:100%;height:100%;border-radius:50%;background:var(--cream);border:4px solid var(--ink);overflow:hidden;display:grid;place-items:center;font-weight:800;padding:0}
+.lens video,.lens img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mirror{transform:scaleX(-1)}
+.lens b{display:block;color:var(--pink);font-size:3rem}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:900px}
+.btn{font:800 .9rem Archivo,Arial,sans-serif;color:var(--ink);background:var(--cream);border:3px solid var(--ink);border-radius:99px;padding:13px 22px;box-shadow:4px 5px 0 var(--ink);cursor:pointer;text-decoration:none}
+.btn:active{transform:translate(3px,4px);box-shadow:none}
+.btn:disabled{opacity:.6;box-shadow:none;cursor:default}
+.btn:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.go{background:var(--lime)}.hot{background:var(--sun)}
+.note{background:var(--cream);border-radius:12px;padding:6px 12px;font-size:.8rem;font-weight:600;max-width:520px}
+.layer{position:fixed;inset:0;z-index:5;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#magic{background:var(--ink)}
+#magic canvas{width:100%;height:100%;display:block}
+#magic p{position:absolute;bottom:12%;left:16px;right:16px;color:var(--cream);font:400 1.5rem "Archivo Black",sans-serif}
+#result{overflow:auto;background:#14102ae6;display:flex;padding:16px}
+.card{margin:auto;width:min(440px,100%);background:var(--cream);border:4px solid var(--ink);border-radius:28px;padding:24px 18px;display:flex;flex-direction:column;gap:14px;align-items:center;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.2) rotate(-12deg)}}
+.big{font-size:clamp(3.5rem,18vw,5.5rem);color:var(--pink);text-shadow:4px 4px 0 var(--ink);line-height:1}
+#story{width:min(230px,60%);border-radius:16px;border:3px solid var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="blob" style="--c:var(--sun);left:-10vmin;top:-12vmin"></div>
+<div class="blob" style="--c:var(--pink);right:-14vmin;top:-8vmin;animation-delay:-3s"></div>
+<div class="blob" style="--c:var(--mint);left:-14vmin;bottom:-14vmin;animation-delay:-5s"></div>
+<div class="blob" style="--c:var(--orange);right:-10vmin;bottom:-12vmin;animation-delay:-2s"></div>
+
+<main>
+  <h1>GUESS MY AURA<small>IN 2027</small></h1>
+  <div class="ring"><div class="lens">
+    <div id="hint"><b>:)</b>SNAP OR UPLOAD<br>YOUR SELFIE</div>
+    <video id="video" class="mirror" playsinline muted hidden></video>
+    <img id="photo" alt="Your selfie" hidden>
+  </div></div>
+  <div class="row">
+    <button class="btn go" id="open">OPEN CAMERA</button>
+    <button class="btn" id="snap" disabled>SNAP PHOTO</button>
+    <button class="btn" id="upload">UPLOAD PHOTO</button>
+    <button class="btn" id="retake" disabled>RETAKE</button>
+    <button class="btn hot" id="reveal" disabled>REVEAL MY AURA</button>
+  </div>
+  <p class="note" id="status" role="status">Just for fun. Your points are random.</p>
+  <label class="note"><input type="checkbox" id="consent"> Save my photo and result to the game owner’s database (optional)</label>
+  <input type="file" id="file" accept="image/*" hidden>
+  <input type="file" id="cam" accept="image/*" capture="user" hidden>
+</main>
+
+<div class="layer" id="magic" hidden><canvas></canvas><p aria-live="polite"></p></div>
+<div class="layer" id="result" hidden>
+  <div class="card">
+    <h2 id="name"></h2>
+    <div class="big" id="points"></div>
+    <p><strong id="msg"></strong></p>
+    <img id="story" alt="Your aura story card">
+    <div class="row">
+      <button class="btn go" id="share">SHARE TO STORY</button>
+      <button class="btn" id="save">SAVE IMAGE</button>
+    </div>
+    <div class="row">
+      <a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="btn" id="x" target="_blank" rel="noopener">X</a>
+      <a class="btn" id="tg" target="_blank" rel="noopener">Telegram</a>
+    </div>
+    <p class="note" id="help">For Instagram: save the image (or press and hold it), then add it to your story.</p>
+    <button class="btn hot" id="again">TRY AGAIN</button>
+  </div>
+</div>
+
+<script>
+async function store(aura,points){
+  if(!$('consent').checked)return;
+  try{
+    const k=Math.min(1,1024/Math.max(photo.naturalWidth,photo.naturalHeight));
+    const c=document.createElement('canvas');c.width=photo.naturalWidth*k;c.height=photo.naturalHeight*k;
+    c.getContext('2d').drawImage(photo,0,0,c.width,c.height);
+    const img=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+    const form=new FormData();
+    form.append('photo',img,'selfie.jpg');form.append('aura',aura);form.append('points',points);
+    const res=await fetch('/api/save',{method:'POST',body:form});
+    if(!res.ok)throw new Error(res.status);
+    $('status').textContent='Your photo and result were saved.';
+  }catch(e){console.error(e);$('status').textContent='Your photo and result could not be saved.'}
+}
+const $=id=>document.getElementById(id);
+const video=$('video'),photo=$('photo'),magic=$('magic'),cv=magic.querySelector('canvas');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let stream=null,blob=null,last=-1;
+let downloads=null;
+if(window.claude?.use) claude.use('downloads').then(d=>downloads=d).catch(()=>{});
+
+function stopCam(){stream?.getTracks().forEach(t=>t.stop());stream=null;video.hidden=true}
+function state(mode){
+  $('hint').hidden=mode!=='idle';
+  $('snap').disabled=mode!=='live';
+  $('retake').disabled=$('reveal').disabled=true;
+  if(mode==='ready'){$('retake').disabled=$('reveal').disabled=false}
+  photo.hidden=mode!=='ready';
+}
+function setPhoto(src){stopCam();photo.onload=()=>state('ready');photo.src=src}
+$('open').onclick=async()=>{
+  try{
+    stopCam();
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
+    video.srcObject=stream;video.hidden=false;await video.play();state('live');
+  }catch(e){
+    $('status').textContent='Live camera is blocked here. Use your phone’s camera or upload a photo.';
+    $('cam').click();
+  }
+};
+$('snap').onclick=()=>{
+  const c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;
+  const g=c.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(video,0,0);
+  setPhoto(c.toDataURL('image/jpeg',.9));
+};
+$('upload').onclick=()=>$('file').click();
+for(const i of [$('file'),$('cam')]) i.onchange=()=>{
+  const f=i.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>setPhoto(r.result);r.readAsDataURL(f);i.value='';
+};
+photo.onerror=()=>$('status').textContent='That photo would not open. Try a JPG or PNG.';
+$('retake').onclick=$('again').onclick=()=>{$('result').hidden=true;stopCam();photo.removeAttribute('src');state('idle')};
+
+const fates=[
+ ['Main Character Energy','2027 is your season. Even the traffic lights will turn green for you.'],
+ ['Golden Glow','Money is coming. It may be ₹10 in an old jeans pocket, but it is coming.'],
+ ['Certified Legend','Someone will copy your style this year. Act surprised.'],
+ ['Calm Storm','A big yes is on its way. Stop overthinking and send that message.'],
+ ['Lucky Comet','Your hard work finally gets noticed in 2027. Keep going.'],
+ ['Snooze Wizard','You will set 7 alarms and defeat all of them.'],
+ ['Wi-Fi Aura','Strong near food, very weak near responsibilities.'],
+ ['Biryani Oracle','Your soulmate in 2027 comes with extra raita.'],
+ ['Loading Legend','Your glow-up is at 99%. It has been at 99% since 2024.'],
+ ['Group Chat Ghost','You reply “haha” without reading. The universe noticed.'],
+ ['Plan Canceller','You will say “pakka this weekend” 52 times and go twice.'],
+ ['Low Battery Aura','Your motivation is on 3% and you left the charger at home.']
+];
+
+function animate(done){
+  magic.hidden=false;
+  const g=cv.getContext('2d'),W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight,R=Math.min(W,H)/4;
+  const cols=['#ff3d8b','#ffd21f','#c6ff3d','#2250ff','#27e3b0','#ff7a1a'];
+  const P=Array.from({length:220},(_,i)=>({a:Math.random()*7,d:Math.random(),s:1+Math.random()*4,c:cols[i%6]}));
+  const lines=['Reading your vibes…','Asking the stars…','Shaking the crystal ball…','Your 2027 is appearing…'];
+  const dur=calm?1200:4800,t0=performance.now();
+  (function frame(now){
+    const t=Math.min(1,Math.max(0,(now-t0)/dur));
+    magic.querySelector('p').textContent=lines[Math.min(3,t*4|0)];
+    g.fillStyle='rgba(20,16,42,.25)';g.fillRect(0,0,W,H);
+    g.save();g.translate(W/2,H/2);
+    if(!calm){
+      for(const p of P){
+        p.a+=.02+t*.12;p.d-=.006+t*.012;if(p.d<0)p.d=1;
+        const r=R*.8+p.d*Math.max(W,H)*.6;
+        g.fillStyle=p.c;g.beginPath();g.arc(Math.cos(p.a)*r,Math.sin(p.a)*r,p.s,0,7);g.fill();
+      }
+      cols.forEach((c,i)=>{const a=now/300*(t+.4)+i*1.047;g.strokeStyle=c;g.lineWidth=8;g.beginPath();g.arc(0,0,R*(1.1+.08*Math.sin(now/120+i)),a,a+.7);g.stroke()});
+    }
+    const s=R*(1+(calm?0:.07*Math.sin(now/90)*t));
+    g.beginPath();g.arc(0,0,s,0,7);g.save();g.clip();
+    const k=2*s/Math.min(photo.naturalWidth,photo.naturalHeight),w=photo.naturalWidth*k,h=photo.naturalHeight*k;
+    g.drawImage(photo,-w/2,-h/2,w,h);
+    g.globalAlpha=.35;g.fillStyle=cols[(now/220|0)%6];g.fillRect(-s,-s,2*s,2*s);g.restore();
+    g.restore();
+    if(t>.93&&!calm){g.fillStyle=`rgba(255,248,236,${(t-.93)/.07})`;g.fillRect(0,0,W,H)}
+    if(t<1)requestAnimationFrame(frame);else{magic.hidden=true;done()}
+  })(t0);
+}
+
+function wrap(g,text,y,max,lh){
+  let line='';
+  for(const w of text.split(' ')){
+    if(g.measureText(line+w).width>max&&line){g.fillText(line,540,y);y+=lh;line=''}
+    line+=w+' ';
+  }
+  g.fillText(line,540,y);
+}
+async function card(name,pts,msg){
+  await document.fonts.ready;
+  const c=document.createElement('canvas');c.width=1080;c.height=1920;
+  const g=c.getContext('2d');
+  ['#ff3d8b','#ffd21f','#c6ff3d','#2250ff'].forEach((col,i)=>{
+    g.fillStyle=col;
+    for(let x=i*90-1600;x<1200;x+=360){g.beginPath();g.moveTo(x,0);g.lineTo(x+90,0);g.lineTo(x+1490,1920);g.lineTo(x+1400,1920);g.fill()}
+  });
+  g.fillStyle='#fff8ec';g.strokeStyle='#14102a';g.lineWidth=12;
+  g.beginPath();g.rect(60,180,960,1580);g.fill();g.stroke();
+  g.textAlign='center';g.fillStyle='#14102a';
+  const f=s=>g.font=`${s}px "Archivo Black","Arial Black",sans-serif`;
+  f(80);g.fillText('MY AURA IN 2027',540,310);
+  g.save();g.beginPath();g.arc(540,680,300,0,7);g.clip();
+  const k=600/Math.min(photo.naturalWidth,photo.naturalHeight),w=photo.naturalWidth*k,h=photo.naturalHeight*k;
+  g.drawImage(photo,540-w/2,680-h/2,w,h);g.restore();
+  g.beginPath();g.arc(540,680,300,0,7);g.stroke();
+  f(58);g.fillText(name,540,1100);
+  f(190);g.fillStyle='#ff3d8b';g.fillText(pts,540,1320);
+  f(44);g.fillStyle='#14102a';g.fillText('AURA POINTS',540,1390);
+  wrap(g,msg,1490,840,62);
+  f(38);g.fillText('What’s yours? #GuessMyAura2027',540,1710);
+  return c;
+}
+
+$('reveal').onclick=()=>{
+  let n;do{n=Math.random()*fates.length|0}while(n===last);last=n;
+  const [name,msg]=fates[n],pts=(Math.floor(Math.random()*11000)-1000).toLocaleString('en-IN');
+  $('reveal').disabled=true;
+  store(name,Number(pts.replace(/,/g,'')));
+  animate(async()=>{
+    $('name').textContent=name;$('points').textContent=pts;$('msg').textContent=msg;
+    $('result').hidden=false;$('result').scrollTop=0;
+    const c=await card(name,pts,msg);
+    $('story').src=c.toDataURL('image/png');
+    c.toBlob(b=>blob=b,'image/png');
+    const text=encodeURIComponent(`I got ${pts} aura points for 2027 (${name}). What’s yours? #GuessMyAura2027`);
+    const url=encodeURIComponent(location.protocol.startsWith('http')?location.href:'');
+    $('wa').href=`https://wa.me/?text=${text}`;
+    $('x').href=`https://twitter.com/intent/tweet?text=${text}`;
+    $('tg').href=`https://t.me/share/url?url=${url}&text=${text}`;
+    $('reveal').disabled=false;
+  });
+};
+
+async function save(){
+  if(!blob)return;
+  try{
+    if(downloads){await downloads.save({filename:'my-aura-2027.png',data:blob});$('help').textContent='Image saved. Open Instagram, tap Your story and pick it.'}
+    else if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-aura-2027.png';a.click()}
+    else $('help').textContent='Press and hold the card above to save it, or take a screenshot.';
+  }catch(e){$('help').textContent='Not saved. Press and hold the card above, or take a screenshot.'}
+}
+$('save').onclick=save;
+$('share').onclick=async()=>{
+  if(!blob)return;
+  const files=[new File([blob],'my-aura-2027.png',{type:'image/png'})];
+  try{
+    if(navigator.canShare?.({files})){await navigator.share({files});return}
+  }catch(e){if(e.name==='AbortError')return}
+  save();
+};
+</script>
+</body>
+</html>
