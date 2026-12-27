@@ -29,7 +29,9 @@ h1 small{display:block;font-size:.45em;color:var(--sun);margin-top:8px}
 .lens{position:relative;width:100%;height:100%;border-radius:50%;background:var(--cream);border:4px solid var(--ink);overflow:hidden;display:grid;place-items:center;font-weight:800;padding:0}
 .lens video,.lens img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mirror{transform:scaleX(-1)}
-.lens b{display:block;color:var(--pink);font-size:3rem}
+.hint{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer;font:400 clamp(1.7rem,6vw,2.6rem) "Archivo Black","Arial Black",sans-serif;color:var(--pink);animation:pulse 1.4s ease-in-out infinite}
+.hint small{font:800 .72rem Archivo,Arial,sans-serif;color:var(--ink);letter-spacing:.06em}
+@keyframes pulse{50%{transform:scale(1.08)}}
 .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:900px}
 .btn{font:800 .9rem Archivo,Arial,sans-serif;color:var(--ink);background:var(--cream);border:3px solid var(--ink);border-radius:99px;padding:13px 22px;box-shadow:4px 5px 0 var(--ink);cursor:pointer;text-decoration:none}
 .btn:active{transform:translate(3px,4px);box-shadow:none}
@@ -59,12 +61,11 @@ h1 small{display:block;font-size:.45em;color:var(--sun);margin-top:8px}
 <main>
   <h1>GUESS MY AURA<small>IN 2027</small></h1>
   <div class="ring"><div class="lens">
-    <div id="hint"><b>:)</b>SNAP OR UPLOAD<br>YOUR SELFIE</div>
+    <button class="hint" id="hint" type="button">CLICK ME<small>TAP TO OPEN CAMERA</small></button>
     <video id="video" class="mirror" playsinline muted hidden></video>
     <img id="photo" alt="Your selfie" hidden>
   </div></div>
   <div class="row">
-    <button class="btn go" id="open">OPEN CAMERA</button>
     <button class="btn" id="snap" disabled>SNAP PHOTO</button>
     <button class="btn" id="upload">UPLOAD PHOTO</button>
     <button class="btn" id="retake" disabled>RETAKE</button>
@@ -113,7 +114,7 @@ async function store(aura,points){
 const $=id=>document.getElementById(id);
 const video=$('video'),photo=$('photo'),magic=$('magic'),cv=magic.querySelector('canvas');
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let stream=null,blob=null,last=-1;
+let stream=null,blob=null;
 let downloads=null;
 if(window.claude?.use) claude.use('downloads').then(d=>downloads=d).catch(()=>{});
 
@@ -126,7 +127,7 @@ function state(mode){
   photo.hidden=mode!=='ready';
 }
 function setPhoto(src){stopCam();photo.onload=()=>state('ready');photo.src=src}
-$('open').onclick=async()=>{
+$('hint').onclick=async()=>{
   try{
     stopCam();
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
@@ -149,46 +150,228 @@ for(const i of [$('file'),$('cam')]) i.onchange=()=>{
 photo.onerror=()=>$('status').textContent='That photo would not open. Try a JPG or PNG.';
 $('retake').onclick=$('again').onclick=()=>{$('result').hidden=true;stopCam();photo.removeAttribute('src');state('idle')};
 
-const fates=[
- ['Main Character Energy','2027 is your season. Even the traffic lights will turn green for you.'],
- ['Golden Glow','Money is coming. It may be ₹10 in an old jeans pocket, but it is coming.'],
- ['Certified Legend','Someone will copy your style this year. Act surprised.'],
- ['Calm Storm','A big yes is on its way. Stop overthinking and send that message.'],
- ['Lucky Comet','Your hard work finally gets noticed in 2027. Keep going.'],
- ['Snooze Wizard','You will set 7 alarms and defeat all of them.'],
- ['Wi-Fi Aura','Strong near food, very weak near responsibilities.'],
- ['Biryani Oracle','Your soulmate in 2027 comes with extra raita.'],
- ['Loading Legend','Your glow-up is at 99%. It has been at 99% since 2024.'],
- ['Group Chat Ghost','You reply “haha” without reading. The universe noticed.'],
- ['Plan Canceller','You will say “pakka this weekend” 52 times and go twice.'],
- ['Low Battery Aura','Your motivation is on 3% and you left the charger at home.']
+const auraGroups=[
+ ['Rizz & Love Life',[
+  `2027 is your year. Someone's about to lose their sleep because of you.`,
+  `Your 2027 aura says relationship status: complicated but cute.`,
+  `You'll pull someone so out of your league that even you won't believe it.`,
+  `Your crush will text first. Screenshot this.`,
+  `2027: Less chasing, more getting chased.`,
+  `Your love life is getting an unexpected software update.`,
+  `Someone will fall for you. Unfortunately, you might not notice.`,
+  `Your 2027 rizz is loading... please wait.`,
+  `You'll have more chemistry than a science laboratory.`,
+  `Your aura predicts a new relationship and an old situationship returning. RUN.`,
+  `2027 is giving soulmate, not situationship.`,
+  `Your DMs will be busier than a railway station.`,
+  `Someone will call you "mine" before the year ends.`,
+  `Your rizz will be so powerful that even your ex will reconsider.`,
+  `You'll fall in love. Hopefully with someone who has common sense.`,
+  `Your 2027 aura says: emotionally unavailable but extremely attractive.`,
+  `Cupid has added you to his priority list.`,
+  `You'll get butterflies, but hopefully not anxiety.`,
+  `Your love life will finally stop looking like a government website.`,
+  `2027 prediction: One crush, two confusions, three heartbreaks. Good luck.`
+ ]],
+ ['Bad Luck',[
+  `Your 2027 aura is sponsored by bad decisions.`,
+  `Congratulations! You'll make the same mistake in a different outfit.`,
+  `Your luck has officially gone on vacation.`,
+  `2027 is your year. Just not in the way you expected.`,
+  `You'll start 2027 with motivation and end it with 47 unfinished plans.`,
+  `Your aura predicts financial damage and emotional comedy.`,
+  `Even your problems are excited to meet you in 2027.`,
+  `You'll get everything you want except what you actually need.`,
+  `Your 2027 aura is giving "what could possibly go wrong?" Everything.`,
+  `You'll become an expert at saying "next year for sure."`,
+  `Your bank balance will need emotional support.`,
+  `Your future is bright, but your decisions are questionable.`,
+  `2027 will test your patience. Unfortunately, you have none.`,
+  `Your aura predicts 365 days of questionable choices.`,
+  `You'll accidentally become the villain in someone's story.`,
+  `Your 2027 is looking like a software update nobody asked for.`,
+  `Bad news: Your overthinking is getting promoted.`,
+  `You'll have a glow-up, but your common sense will remain the same.`,
+  `Your luck is buffering at 1%.`,
+  `2027: Same problems, upgraded personality.`
+ ]],
+ ['Funny & Chaotic',[
+  `You'll become famous in your friend group for absolutely no reason.`,
+  `Your 2027 aura predicts 3 AM life decisions.`,
+  `You'll say "I'm saving money" and order food five minutes later.`,
+  `Your future contains unlimited screenshots and zero explanations.`,
+  `You'll develop a new personality every Monday.`,
+  `2027 will give you character development against your will.`,
+  `Your aura says you'll become rich in imaginary money.`,
+  `You'll accidentally start drama and then ask what happened.`,
+  `You'll have 99 problems and create 100 more.`,
+  `Your 2027 vibe is CEO of doing nothing.`,
+  `You'll spend the year saying "bro, trust me."`,
+  `Your future self is already disappointed.`,
+  `You'll become a motivational speaker after watching two reels.`,
+  `Your aura predicts a legendary comeback from a 4-hour nap.`,
+  `You'll have more screenshots than achievements.`,
+  `Your 2027 will be a comedy show with no refunds.`,
+  `You'll enter your productive era and leave after 2 days.`,
+  `You'll finally touch grass. Probably by accident.`,
+  `Your aura says your screen time will need its own Aadhaar card.`,
+  `You'll become the reason your friends need therapy.`
+ ]],
+ ['Money & Success',[
+  `2027 is giving rich energy. Bank account hasn't received the memo yet.`,
+  `Your aura predicts money coming in and immediately going out.`,
+  `You'll become successful enough to ignore people professionally.`,
+  `Your future includes luxury dreams and budget decisions.`,
+  `Your hard work will pay off. Eventually. Maybe. Hopefully.`,
+  `You'll make money, lose money, and call it financial experience.`,
+  `Your 2027 aura says CEO, but currently unemployed.`,
+  `Your wallet will see more character development than you.`,
+  `You'll become financially independent from your parents' expectations.`,
+  `Big success is coming. Please don't sleep through it.`,
+  `Your aura predicts a promotion in overthinking.`,
+  `You'll have millionaire mindset with middle-class spending habits.`,
+  `Your future is bright. Your savings account is not.`,
+  `2027 is your glow-up and cash-flow era.`,
+  `You'll finally understand taxes. That's the real character development.`
+ ]],
+ ['Savage & Roast',[
+  `Your 2027 aura is a walking red flag with Wi-Fi.`,
+  `You'll still be single, but at least your standards will be confused.`,
+  `Your personality will improve. We cannot promise the same about your decisions.`,
+  `2027 called. It wants a refund.`,
+  `Your aura says you'll be the problem and blame Mercury retrograde.`,
+  `Your biggest achievement will be surviving your own decisions.`,
+  `You'll get a glow-up but still use the same terrible pickup lines.`,
+  `Your 2027 aura has been rejected by common sense.`,
+  `You'll be someone's lesson, not their blessing.`,
+  `Your future is looking questionable. Just like your search history.`,
+  `You'll have main character confidence with background character luck.`,
+  `Your aura predicts absolutely nothing. Even the universe gave up.`,
+  `Your red flags are getting a software update.`,
+  `You'll be the reason someone starts journaling.`,
+  `Your 2027 aura says: professionally confused.`
+ ]],
+ ['Cute & Wholesome',[
+  `2027 will bring you the kind of happiness you don't have to pretend about.`,
+  `Someone will make your ordinary days feel magical.`,
+  `Your aura predicts new friendships and unforgettable memories.`,
+  `You'll finally realise how special you actually are.`,
+  `2027 is bringing you hugs, happiness and unexpected blessings.`,
+  `You'll become someone's favourite part of the day.`,
+  `Your smile will be someone's reason to keep going.`,
+  `Your future has more love than you can imagine.`,
+  `You'll meet people who feel like home.`,
+  `Your 2027 aura is pure sunshine with a little chaos.`,
+  `Someone will love your weirdness exactly as it is.`,
+  `Your year will be full of little moments worth remembering.`,
+  `You're entering your peaceful era. Please don't ruin it.`,
+  `2027 will give you reasons to smile without a reason.`,
+  `Your aura predicts a beautiful year. You deserve it.`
+ ]],
+ ['Random Chaos',[
+  `You'll become best friends with someone who initially annoyed you.`,
+  `Your 2027 aura says you'll accidentally become a meme.`,
+  `You'll get a haircut and immediately regret it.`,
+  `You'll discover a new obsession and make it your entire personality.`,
+  `Your future includes one unnecessary purchase that changes nothing.`,
+  `You'll become a professional napper.`,
+  `You'll have a life-changing conversation with a stranger.`,
+  `Your aura predicts that you'll forget why you opened Instagram.`,
+  `You'll finally clean your room. A historic moment.`,
+  `A random dog will become your biggest supporter.`,
+  `You'll say "I'm fine" at least 400 times.`,
+  `Your 2027 will contain one very unexpected plot twist.`,
+  `You'll become emotionally attached to a fictional character.`,
+  `Your aura predicts a new favourite food and a new financial problem.`,
+  `You'll start a new hobby and abandon it beautifully.`
+ ]],
+ ['Gen-Z Humour',[
+  `Your 2027 aura is giving delulu but with potential.`,
+  `Bro is entering the lore.`,
+  `Your aura is about to have a generational crashout.`,
+  `2027 is your Roman Empire.`,
+  `You're about to become someone's canon event.`,
+  `Your aura is giving premium delusion.`,
+  `Bro's character development is going to be insane.`,
+  `You're entering your villain era with zero villain budget.`,
+  `Your aura is low-key iconic, high-key concerning.`,
+  `2027 will be your year to absolutely serve.`,
+  `You're about to unlock a new level of delusion.`,
+  `Your aura is giving plot armour.`,
+  `The universe is cooking something for you. Hopefully not another lesson.`,
+  `You're about to have your "I told you so" moment.`,
+  `Your 2027 vibe is certified chaotic good.`
+ ]],
+ ['Unexpected Twist',[
+  `Your ex will see your glow-up and suddenly remember your birthday.`,
+  `You'll find love, lose sleep and forget your passwords.`,
+  `Your aura predicts a mysterious admirer. Probably your neighbour's cat.`,
+  `You'll become everyone's favourite person but your own worst enemy.`,
+  `Your 2027 will have more plot twists than a Bollywood movie.`,
+  `You'll accidentally manifest something and immediately panic.`,
+  `Someone will regret underestimating you. Let them.`,
+  `Your aura says you'll be booked, busy and still bored.`,
+  `You'll enter 2027 broke and leave with expensive taste.`,
+  `Your future is giving luxury lifestyle with EMI payments.`,
+  `You'll get a text that changes your mood for the next 3 business days.`,
+  `Your aura predicts a glow-up that will make old pictures look illegal.`,
+  `You'll finally move on. Until they post a story.`,
+  `Your 2027 aura is mysterious, attractive and slightly unemployed.`,
+  `2027 has big plans for you. Unfortunately, you're also part of the problem.`
+ ]]
 ];
+const auraComments=auraGroups.flatMap(([group,list])=>list.map(text=>[group,text]));
+let deck=[];
+function nextComment(){
+  if(!deck.length)deck=auraComments.slice().sort(()=>Math.random()-.5);
+  return deck.pop();
+}
+function auraPoints(){
+  const r=Math.random();
+  if(r<.20)return 9999;
+  if(r<.65)return 1+Math.floor(Math.random()*9999);
+  return -1-Math.floor(Math.random()*99999);
+}
 
+const EMOJI=['✨','🔥','💫','😎','🌈','🪩','💖','🍀','⚡','🦄','🌟','🎉','😜','👽','🍕','💎','🫧','🧿','🌸','🎈','🥳','💥'];
 function animate(done){
   magic.hidden=false;
   const g=cv.getContext('2d'),W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight,R=Math.min(W,H)/4;
   const cols=['#ff3d8b','#ffd21f','#c6ff3d','#2250ff','#27e3b0','#ff7a1a'];
-  const P=Array.from({length:220},(_,i)=>({a:Math.random()*7,d:Math.random(),s:1+Math.random()*4,c:cols[i%6]}));
-  const lines=['Reading your vibes…','Asking the stars…','Shaking the crystal ball…','Your 2027 is appearing…'];
-  const dur=calm?1200:4800,t0=performance.now();
+  const drops=Array.from({length:calm?16:70},()=>({
+    x:Math.random()*W,y:Math.random()*-H,s:(calm?20:24)+Math.random()*34,
+    v:(calm?.6:1.8)+Math.random()*3,rot:Math.random()*6.3,vr:(Math.random()-.5)*.14,
+    e:EMOJI[Math.random()*EMOJI.length|0]
+  }));
+  const sparks=Array.from({length:calm?26:130},()=>({p:Math.random()*6.3,r:R*(.6+Math.random()*1.3),s:1+Math.random()*2.8,c:cols[Math.random()*6|0],o:Math.random()*6.3}));
+  const lines=['Reading your vibes…','Summoning the emoji gods…','Shaking the crystal ball…','Consulting the 2027 oracle…','Your aura is loading…'];
+  const dur=calm?1200:5200,t0=performance.now();
   (function frame(now){
     const t=Math.min(1,Math.max(0,(now-t0)/dur));
-    magic.querySelector('p').textContent=lines[Math.min(3,t*4|0)];
-    g.fillStyle='rgba(20,16,42,.25)';g.fillRect(0,0,W,H);
+    magic.querySelector('p').textContent=lines[Math.min(lines.length-1,t*lines.length|0)];
+    g.fillStyle=`rgba(20,16,42,${calm?.5:.2})`;g.fillRect(0,0,W,H);
     g.save();g.translate(W/2,H/2);
+    cols.forEach((c,i)=>{const a=now/300*(t+.4)+i*1.047;g.strokeStyle=c;g.lineWidth=9;g.beginPath();g.arc(0,0,R*(1.15+.08*Math.sin(now/120+i)),a,a+.8);g.stroke()});
     if(!calm){
-      for(const p of P){
-        p.a+=.02+t*.12;p.d-=.006+t*.012;if(p.d<0)p.d=1;
-        const r=R*.8+p.d*Math.max(W,H)*.6;
-        g.fillStyle=p.c;g.beginPath();g.arc(Math.cos(p.a)*r,Math.sin(p.a)*r,p.s,0,7);g.fill();
+      for(const s of sparks){
+        s.p+=.045;const dx=Math.cos(s.p)*s.r,dy=Math.sin(s.p*.9)*s.r;
+        g.globalAlpha=.4+.6*Math.abs(Math.sin(now/220+s.o));
+        g.fillStyle=s.c;g.beginPath();g.arc(dx,dy,s.s,0,7);g.fill();
       }
-      cols.forEach((c,i)=>{const a=now/300*(t+.4)+i*1.047;g.strokeStyle=c;g.lineWidth=8;g.beginPath();g.arc(0,0,R*(1.1+.08*Math.sin(now/120+i)),a,a+.7);g.stroke()});
+      g.globalAlpha=1;
     }
-    const s=R*(1+(calm?0:.07*Math.sin(now/90)*t));
-    g.beginPath();g.arc(0,0,s,0,7);g.save();g.clip();
-    const k=2*s/Math.min(photo.naturalWidth,photo.naturalHeight),w=photo.naturalWidth*k,h=photo.naturalHeight*k;
+    const sc=R*(1+(calm?0:.06*Math.sin(now/90)*t));
+    g.beginPath();g.arc(0,0,sc,0,7);g.save();g.clip();
+    const k=2*sc/Math.min(photo.naturalWidth,photo.naturalHeight),w=photo.naturalWidth*k,h=photo.naturalHeight*k;
     g.drawImage(photo,-w/2,-h/2,w,h);
-    g.globalAlpha=.35;g.fillStyle=cols[(now/220|0)%6];g.fillRect(-s,-s,2*s,2*s);g.restore();
+    g.globalAlpha=.3;g.fillStyle=cols[(now/220|0)%6];g.fillRect(-sc,-sc,2*sc,2*sc);g.restore();
+    g.restore();
+    g.save();g.textAlign='center';g.textBaseline='middle';g.globalAlpha=calm?.7:.9;
+    for(const d of drops){
+      d.y+=d.v+(calm?0:t*2.2);d.rot+=d.vr;
+      if(d.y>H+d.s){d.y=-d.s;d.x=Math.random()*W}
+      g.save();g.translate(d.x,d.y);g.rotate(d.rot);g.font=`${d.s}px serif`;g.fillText(d.e,0,0);g.restore();
+    }
     g.restore();
     if(t>.93&&!calm){g.fillStyle=`rgba(255,248,236,${(t-.93)/.07})`;g.fillRect(0,0,W,H)}
     if(t<1)requestAnimationFrame(frame);else{magic.hidden=true;done()}
@@ -229,8 +412,7 @@ async function card(name,pts,msg){
 }
 
 $('reveal').onclick=()=>{
-  let n;do{n=Math.random()*fates.length|0}while(n===last);last=n;
-  const [name,msg]=fates[n],pts=(Math.floor(Math.random()*11000)-1000).toLocaleString('en-IN');
+  const [name,msg]=nextComment(),pts=auraPoints().toLocaleString('en-IN');
   $('reveal').disabled=true;
   store(name,Number(pts.replace(/,/g,'')));
   animate(async()=>{

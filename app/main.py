@@ -43,7 +43,7 @@ def home():
 def save(
     photo: UploadFile = File(...),
     aura: str = Form(..., min_length=1, max_length=60),
-    points: int = Form(..., ge=-1000, le=9999),
+    points: int = Form(..., ge=-99999, le=9999),
 ):
     data = photo.file.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
